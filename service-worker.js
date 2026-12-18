@@ -1,94 +1,95 @@
-/* Service worker notifikasi + PWA v9 — satu folder dengan index.html (HTTPS)
-   Satu service worker per scope, jadi notifikasi push dan cache/offline berada di file yang sama. */
+/* obrolan-apps: PWA shell dan Firebase Cloud Messaging dalam satu scope. */
+'use strict';
 
-/* ---------- PWA: cache dasar & halaman offline ---------- */
 const CACHE_PREFIX = 'obrolan-apps-';
-const CACHE_NAME = CACHE_PREFIX + 'v1';
-/* Hanya file yang benar-benar ada di folder ini. Satu per satu, agar satu kegagalan tidak membatalkan instalasi. */
-const PRECACHE = ['./icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './badge-96.png'];
-/* File yang tidak boleh disentuh cache sama sekali (pengecekan versi & service worker itu sendiri) */
-const NEVER_CACHE = ['version.json', 'firebase-messaging-sw.js'];
+const CACHE_NAME = CACHE_PREFIX + 'shell-v1';
+const PRECACHE = [
+  './',
+  './index.html',
+  './offline.html',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png',
+  './badge-96.png',
+  './css/base.css',
+  './css/chat-video.css',
+  './css/youtube.css',
+  './css/gemini.css',
+  './css/auth.css',
+  './css/pwa-install.css',
+  './js/youtube-gate.js',
+  './js/gemini-gate.js',
+  './js/pwa-install.js',
+  './js/chat-video.js',
+  './js/app.js',
+  './js/keyboard.js',
+  './js/avatar.js',
+  './js/database.js',
+  './js/firebase-config.js',
+  './js/youtube-config.js',
+  './js/youtube.js',
+  './js/gemini.js'
+];
 
-const OFFLINE_HTML = '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">' +
-  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
-  '<meta name="theme-color" content="#075e54"><title>Tidak ada koneksi</title>' +
-  '<style>' +
-  '*{box-sizing:border-box;margin:0;padding:0}' +
-  'html,body{min-height:100%}' +
-  'body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;background:linear-gradient(160deg,#0f9d88 0%,#075e54 55%,#043b35 100%);color:#fff;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px))}' +
-  'main{width:100%;max-width:380px;background:#fff;color:#0f1c22;border-radius:20px;padding:32px 24px 24px;text-align:center;box-shadow:0 24px 60px rgba(4,30,26,.4)}' +
-  '.ic{width:72px;height:72px;border-radius:22px;background:#e8f5f2;color:#075e54;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}' +
-  '.ic svg{width:36px;height:36px}' +
-  'h1{font-size:21px;font-weight:800;letter-spacing:-.4px;line-height:1.25;margin-bottom:8px}' +
-  'p{font-size:14.5px;line-height:1.55;color:#667781;margin-bottom:24px}' +
-  'button{width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#0b8a79 0%,#075e54 60%,#054a42 100%);color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px rgba(7,94,84,.35)}' +
-  'button svg{width:18px;height:18px}' +
-  'button:active{transform:scale(.98)}' +
-  'button:focus-visible{outline:3px solid #14ab95;outline-offset:3px}' +
-  '@media (prefers-reduced-motion:reduce){button:active{transform:none}}' +
-  '</style></head><body><main role="alert">' +
-  '<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  '<line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>' +
-  '<h1>Tidak ada koneksi internet</h1>' +
-  '<p>obrolan-apps memerlukan internet untuk memuat pesan. Periksa koneksi Anda, lalu coba lagi. Halaman ini akan dimuat ulang otomatis saat Anda kembali online.</p>' +
-  '<button type="button" id="retry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Coba lagi</button>' +
-  '</main><script>' +
-  'document.getElementById("retry").addEventListener("click",function(){location.reload()});' +
-  'window.addEventListener("online",function(){location.reload()});' +
-  '</script></body></html>';
-
-function offlineResponse() {
-  return new Response(OFFLINE_HTML, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
-}
-
-self.addEventListener('install', (e) => {
-  e.waitUntil((async () => {
-    try {
-      const cache = await caches.open(CACHE_NAME);
-      await Promise.all(PRECACHE.map((u) => cache.add(u).catch(() => {})));
-    } catch (err) { /* cache tidak tersedia: lanjutkan, aplikasi tetap berjalan */ }
-    await self.skipWaiting();
-  })());
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE))
+  );
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil((async () => {
-    try {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE_NAME).map((k) => caches.delete(k)));
-    } catch (err) { /* abaikan */ }
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+        .map((key) => caches.delete(key))
+    );
     await self.clients.claim();
   })());
 });
 
-/* Jaringan dulu (situs ini selalu mengirim versi terbaru), cache hanya sebagai cadangan saat offline.
-   Dilewati: bukan GET, lintas domain (Firebase, YouTube, dll.), permintaan Range (audio/video), dan file pengecekan versi. */
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  if (req.headers.has('range')) return;
-  let url;
-  try { url = new URL(req.url); } catch (err) { return; }
-  if (url.origin !== self.location.origin) return;
-  if (NEVER_CACHE.some((n) => url.pathname.endsWith('/' + n) || url.pathname === '/' + n)) return;
+  const request = event.request;
+  if (request.method !== 'GET' || request.headers.has('range')) return;
 
-  if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(() => offlineResponse()));
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch (error) {
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        return await fetch(request);
+      } catch (error) {
+        const offlinePage = await caches.match('./offline.html');
+        return offlinePage || Response.error();
+      }
+    })());
     return;
   }
 
+  /* Cache hanya aset statis same-origin, bukan API/data pengguna. */
+  if (!/\.(?:css|js|png|jpg|jpeg|webp|svg|ico|webmanifest)$/i.test(url.pathname)) return;
+
   event.respondWith((async () => {
     try {
-      const res = await fetch(req);
-      if (res && res.ok && res.status === 200 && res.type === 'basic') {
-        const copy = res.clone();
-        event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {}));
+      const response = await fetch(request);
+      if (response && response.ok && response.status === 200 && response.type === 'basic') {
+        const copy = response.clone();
+        event.waitUntil(
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+        );
       }
-      return res;
-    } catch (err) {
-      const hit = await caches.match(req);
-      if (hit) return hit;
-      return Response.error();
+      return response;
+    } catch (error) {
+      const cached = await caches.match(request, { ignoreSearch: true });
+      return cached || Response.error();
     }
   })());
 });

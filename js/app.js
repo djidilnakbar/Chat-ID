@@ -211,12 +211,13 @@ const convId = (a, b) => [a, b].sort().join('__');
 /* ============= NOTIFIKASI PUSH + HAPUS AKUN ============= */
 const VAPID_KEY = "BP-syyj65j30ycik8ANkVoZwbOq3sxQa8Vho-TPQ1Ub8jWYzVmUlqPWQKIYU5ixPZePbYAibjrb-ODMLb0nrgtU";
 const FCM_SDK_URL = "https://www.gstatic.com/firebasejs/12.19.0/firebase-messaging.js";
-const SW_URL = "./firebase-messaging-sw.js";
+const SW_URL = "./service-worker.js";
 const NOTIF_ICON = "./icon-192.png";
 const NOTIF_BADGE = "./badge-96.png";
 let notifUnsubs = {};
 let seenNotif = new Set();
 let swReg = null;
+let swRegPromise = null;
 let fcmMod = null;
 let fcmMessaging = null;
 let fcmFgBound = false;
@@ -226,17 +227,23 @@ let lastPushError = '';
 /* ---- service worker ---- */
 async function getSwReg() {
   if (swReg) return swReg;
+  if (swRegPromise) return swRegPromise;
   if (!('serviceWorker' in navigator)) throw new Error('Service worker tidak didukung');
-  try {
-    swReg = await navigator.serviceWorker.register(SW_URL, { updateViaCache: 'none' });
-    try { swReg.update(); } catch (e) {}
-    await navigator.serviceWorker.ready;
-  } catch (e) {
-    swReg = null;
-    lastNotifError = 'Service worker gagal dimuat. Pastikan firebase-messaging-sw.js satu folder dengan index.html';
-    throw e;
-  }
-  return swReg;
+
+  swRegPromise = (async () => {
+    try {
+      const registration = await navigator.serviceWorker.register(SW_URL);
+      await navigator.serviceWorker.ready;
+      swReg = registration;
+      return registration;
+    } catch (error) {
+      swRegPromise = null;
+      lastNotifError = 'Service worker gagal dimuat. Pastikan service-worker.js satu folder dengan index.html';
+      throw error;
+    }
+  })();
+
+  return swRegPromise;
 }
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', (e) => {
@@ -246,7 +253,7 @@ if ('serviceWorker' in navigator) {
     if (d.type === 'who-views' && e.ports && e.ports[0]) { try { e.ports[0].postMessage({ viewing: isViewingChat(d.chat) }); } catch (_) {} }
   });
 }
-if ('serviceWorker' in navigator && window.isSecureContext) { getSwReg().catch(() => {}); }
+if ('serviceWorker' in navigator && window.isSecureContext) { getSwReg().catch((error) => { console.warn('Pendaftaran service worker gagal:', error); }); }
 function tryOpenPendingChat() {
   if (!pendingOpenChat || !myId) return;
   const id = pendingOpenChat;
@@ -466,7 +473,7 @@ function startNotifSystem() {
     if (p) { pendingOpenChat = p; history.replaceState(null, '', location.pathname + location.hash); }
   } catch (e) {}
   updateNotifStatus();
-  if ('serviceWorker' in navigator && window.isSecureContext) getSwReg().catch(() => {});
+  if ('serviceWorker' in navigator && window.isSecureContext) getSwReg().catch((error) => { console.warn('Pendaftaran service worker gagal:', error); });
   if ('Notification' in window && Notification.permission === 'granted') enablePush({ ask: false });
   else showNotifSheetNow();
   /* Bila pengguna mengubah izin lewat setelan browser, langsung terbaca tanpa muat ulang */

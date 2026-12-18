@@ -2,12 +2,12 @@
 
 ## 1. Upload ke hosting (HTTPS)
 Unggah seluruh isi folder dengan struktur apa adanya (jangan diratakan):
-- `index.html`, `firebase-messaging-sw.js`, `manifest.webmanifest`, `version.json`, ikon `*.png` (di root)
-- `css/` (tampilan): `base.css`, `update.css`, `chat-video.css`, `youtube.css`
-- `js/` (logika): `app.js`, `database.js`, `firebase-config.js`, `youtube.js`, `youtube-config.js`, `youtube-gate.js`, `gemini.js`, `gemini-gate.js`, `chat-video.js`, `avatar.js`, `updater.js`
+- `index.html`, `service-worker.js`, `offline.html`, `manifest.webmanifest`, ikon `*.png` (di root)
+- `css/` (tampilan): `base.css`, `chat-video.css`, `youtube.css`, `gemini.css`, `auth.css`, `pwa-install.css`
+- `js/` (logika): `app.js`, `database.js`, `firebase-config.js`, `youtube.js`, `youtube-config.js`, `youtube-gate.js`, `gemini.js`, `gemini-gate.js`, `chat-video.js`, `avatar.js`
 - `database/` (aturan database): `database.rules.youtube.json`
 
-`index.html` dan `firebase-messaging-sw.js` harus tetap satu folder (root).
+`index.html` dan `service-worker.js` harus tetap satu folder (root).
 
 Notifikasi hanya jalan lewat **HTTPS** atau `localhost` (GitHub Pages, Firebase Hosting, Netlify, dll). Tidak jalan dari file lokal (`file://`) atau http biasa.
 
@@ -23,7 +23,7 @@ firebase deploy --only functions --project hrsof14
 ```
 Wajib deploy ulang setiap `functions/index.js` berubah. Fungsi memakai `minInstances: 1` (selalu hangat) agar notifikasi tidak telat; biayanya kecil di paket Blaze. Jika ingin gratis, ubah jadi `0` (notifikasi bisa telat beberapa detik).
 
-Setelah upload `firebase-messaging-sw.js` baru, buka aplikasi sekali lalu tutup-buka lagi supaya service worker versi baru aktif.
+Setelah upload `service-worker.js` baru, buka aplikasi sekali lalu tutup-buka lagi supaya service worker aktif.
 
 ## 3. Aturan database
 Aplikasi menulis ke path baru `fcmTokens/<id>`. Kalau Rules database membatasi path, beri izin baca/tulis untuk path itu.
@@ -40,7 +40,7 @@ Aplikasi menulis ke path baru `fcmTokens/<id>`. Kalau Rules database membatasi p
 - **iPhone**: notifikasi hanya jalan jika situs dipasang ke Layar Utama (Bagikan > Tambah ke Layar Utama) dan switch senyap tidak aktif.
 
 ## 6. File baru
-`badge-96.png` (ikon kecil status bar) harus ikut diupload bersama `icon-192.png`. Gambar besar notifikasi dibuat otomatis per pesan dan berisi isi pesan dengan huruf besar; judulnya nama pengirim (atau nama grup). Setelah upload, buka aplikasi sekali lalu tutup-buka lagi agar service worker v8 aktif, dan buka Setelan > Notifikasi lalu ketuk sekali di tiap HP.
+`badge-96.png` (ikon kecil status bar) harus ikut diupload bersama `icon-192.png`. Gambar besar notifikasi dibuat otomatis per pesan dan berisi isi pesan dengan huruf besar; judulnya nama pengirim (atau nama grup). Setelah upload, buka aplikasi sekali lalu tutup-buka lagi agar service worker aktif, dan buka Setelan > Notifikasi lalu ketuk sekali di tiap HP.
 
 ## 7. Centang baca
 Pesan terkirim = centang 2 abu-abu. Setelah penerima membuka chat di website (layar terlihat), berubah jadi centang 2 biru. Untuk grup, biru jika semua anggota sudah membaca. Status baca disimpan di field `readAt` (chat pribadi) dan `readBy` (grup) pada tiap pesan; pastikan Rules database mengizinkan penerima menulis field itu di `chats/*` dan `groupChats/*`.
@@ -51,7 +51,7 @@ Menu "Hapus percakapan" kini menghapus seluruh node `chats/<id1>__<id2>` di Fire
 ## Notifikasi 100% muncul
 - Notifikasi hanya ditahan bila chat yang sama sedang terbuka dan terlihat di layar. Aplikasi terbuka di chat lain / daftar chat tetap menampilkan notifikasi (plus pemberitahuan di dalam aplikasi).
 - Cloud Function memakai `retry: true`; kegagalan sementara FCM otomatis dicoba ulang (tag = key pesan, jadi tidak dobel).
-- Setelah mengganti file, deploy ulang fungsi: `firebase deploy --only functions`, dan unggah ulang `index.html`, folder `js/`, dan `firebase-messaging-sw.js`.
+- Setelah mengganti file, deploy ulang fungsi: `firebase deploy --only functions`, dan unggah ulang `index.html`, folder `js/`, dan `service-worker.js`.
 
 ## Badge pesan belum dibaca
 Jumlah pesan belum dibaca disimpan di `unread/<idPenerima>/<idChat>` (angka). Pengirim menaikkannya (+1, atomik) bersamaan dengan pesan; penerima menghapusnya saat chat terbuka dan terlihat di layar. Badge hijau muncul di daftar chat dan hilang otomatis setelah dibaca. Pastikan Rules database mengizinkan baca/tulis pada path `unread/*` (penerima boleh membaca/menghapus miliknya, pengirim boleh menambah milik lawan bicara).
@@ -63,7 +63,7 @@ Semua ID berformat `08xxxxxxxxxx` (`08` + 10 angka) di layar dan di database (`u
 Status ini berarti browser mencatat izin notifikasi situs = ditolak (pernah ketuk Blokir/Jangan izinkan, atau browser memblokir otomatis). Situs web tidak bisa membukanya sendiri; pengguna harus mengubahnya di setelan situs. Aplikasi menampilkan langkah sesuai browser (Chrome/Edge/Opera, Samsung Internet, Firefox, iPhone), dan otomatis aktif begitu izin diubah tanpa perlu muat ulang. Browser di dalam aplikasi lain (Telegram, Instagram, dll) dan Safari iPhone yang belum "Tambah ke Layar Utama" tidak mendukung notifikasi, aplikasi menampilkan petunjuknya.
 
 ## Agar notifikasi jalan di semua HP
-Folder sekarang berisi `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, dan `vercel.json` (agar service worker selalu versi terbaru). Semua file ini harus ikut diupload. Dengan manifest, aplikasi bisa dipasang ke Layar Utama (wajib di iPhone, disarankan di Android) sehingga notifikasi lebih andal.
+Folder sekarang berisi `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, dan `vercel.json` (header service worker). Semua file ini harus ikut diupload. Dengan manifest, aplikasi bisa dipasang ke Layar Utama (wajib di iPhone, disarankan di Android) sehingga notifikasi lebih andal.
 
 ## Diarsipkan
 - Tekan lama percakapan (kontak maupun grup) lalu pilih **Arsipkan obrolan**. Chat pindah dari daftar utama ke baris **Diarsipkan** di paling atas; angka hijau = jumlah chat terarsip yang punya pesan belum dibaca. Toast "Urungkan" muncul sesaat setelah mengarsipkan.
@@ -71,18 +71,6 @@ Folder sekarang berisi `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `
 - Saat memakai kolom pencarian, chat terarsip ikut muncul dengan label **Diarsipkan**.
 - Data arsip disimpan per akun di perangkat (localStorage, seperti penanda hapus percakapan), jadi **tidak perlu mengubah Rules database** dan tidak perlu deploy ulang Cloud Functions. Cukup unggah ulang `index.html`.
 - Lencana hijau belum dibaca selalu menampilkan **1** per kontak/grup (berapa pun jumlah pesannya); angka di baris Diarsipkan = jumlah chat terarsip yang belum dibaca.
-
-## Pembaruan aplikasi otomatis
-- Aplikasi memeriksa `version.json` di server (tanpa cache) saat dibuka, saat kembali ke aplikasi, saat internet tersambung lagi, dan tiap 10 menit.
-- Jika ada versi baru, tombol melayang **Perbarui** (dengan nomor versi) muncul sendiri di atas tombol "+". Ketuk: muncul layar "Memperbarui aplikasi" (mengunduh, menerapkan, memuat ulang), lalu aplikasi masuk ke versi terbaru dan tombol otomatis hilang karena sudah terbaru.
-- Tombol disembunyikan saat chat atau halaman Diarsipkan sedang dibuka, dan muncul lagi setelah kembali ke daftar.
-- Akun/sesi login dan data pesan tidak dihapus saat memperbarui.
-
-### Cara merilis versi baru
-1. Di folder proyek jalankan: `node rilis.js 1.2.0 "Catatan satu" "Catatan dua"` (mengubah `APP_VERSION` di `js/updater.js` dan menulis `version.json`).
-2. Unggah ulang **`js/updater.js`** dan **`version.json`** (dan file lain yang berubah) ke hosting. Selesai; semua pengguna akan mendapat pembaruan.
-- `vercel.json` sudah diberi header `no-cache` untuk `/`, `/index.html`, dan `/version.json`. Jika hosting bukan Vercel, pastikan tiga path itu tidak di-cache (mis. di Firebase Hosting: tambahkan header `Cache-Control: no-cache` untuk `index.html` dan `version.json`).
-- Deploy pertama kali versi ini: pengguna yang masih di versi lama (belum punya fitur ini) harus membuka link sekali; setelah itu seterusnya otomatis.
 
 ## Link video di chat (putar otomatis)
 Kirim link seperti biasa; bila link adalah video, pesan menampilkan pemutar yang **jalan otomatis (tanpa suara)** begitu terlihat di layar dan berhenti saat digulir keluar. Tombol speaker di bawah pemutar menyalakan suara (YouTube, Vimeo, dan berkas video); tombol panah membuka link asli. Tekan lama pada pemutar tetap bisa memilih/membalas/menghapus pesan; ketuk sekali pemutar untuk mulai mengendalikannya.
@@ -171,7 +159,7 @@ Tombol Gemini ada di tab Chat, tepat di atas tombol tambah kontak. API key **tid
 4. Untuk mengganti kunci: tambah kunci baru, tekan centang untuk menjadikannya utama, lalu hapus kunci lama. Model AI yang tersedia hanya Flash Lite dan dapat diatur di panel yang sama.
 5. Bila kunci utama kehabisan kuota atau ditolak, aplikasi otomatis memakai kunci cadangan.
 
-File baru: `css/gemini.css` dan `js/gemini.js`. Upload bersama `index.html`, `version.json`, dan `js/updater.js`.
+File baru: `css/gemini.css` dan `js/gemini.js`. Upload bersama `index.html`, dan.
 
 ## Menonaktifkan Gemini (admin)
 - Buka **Setelan > Admin Gemini** (hanya tampil untuk admin), lalu gunakan sakelar **Layanan Gemini**. Sakelar yang sama ada di bagian atas panel **Kelola API key Gemini**.
@@ -179,7 +167,7 @@ File baru: `css/gemini.css` dan `js/gemini.js`. Upload bersama `index.html`, `ve
 - Perubahan berlaku langsung di semua perangkat yang sedang terbuka. Status terakhir disimpan di perangkat, jadi Gemini tetap terkunci sejak aplikasi dibuka, bahkan sebelum database menjawab. Di perangkat yang belum pernah tahu statusnya, Gemini tetap terkunci sampai database menjawab.
 - Status disimpan di `config/geminiSwitch` (`enabled`, `updatedBy`, `updatedByName`, `updatedAt`). **Wajib** tempel ulang seluruh isi `database/database.rules.youtube.json` ke Rules Realtime Database, lalu Publish. Tanpa itu, penyimpanan sakelar ditolak dan panel menampilkan pesan "Ditolak oleh aturan database".
 - Perlindungan di sisi server: aturan baru `config/gemini` hanya dapat dibaca selama sakelar aktif. Saat nonaktif, database menolak pembacaan API key dari siapa pun, sehingga perangkat yang memuat ulang aplikasi tidak bisa mendapatkan kunci. Sebaliknya, kunci yang sudah terlanjur dimuat di aplikasi yang masih terbuka sebelum dinonaktifkan tidak dapat ditarik kembali dari jarak jauh; aplikasi itu tetap dikunci oleh kode, tetapi pengguna yang memodifikasi kodenya sendiri masih bisa memakai kunci yang sudah ada di memorinya sampai halaman dimuat ulang.
-- Berkas baru: `js/gemini-gate.js`. Unggah bersama `index.html`, `css/gemini.css`, `js/gemini.js`, `js/updater.js`, dan `version.json`.
+- Berkas baru: `js/gemini-gate.js`. Unggah bersama `index.html`, `css/gemini.css`, `js/gemini.js`, dan.
 
 ## Lampiran di Gemini (tombol +)
 Tombol **+** di kolom ketik Gemini sekarang membuka menu **Foto**, **Kamera**, dan **File**.

@@ -1,106 +1,129 @@
-/* ===== Tombol & kartu "Install Aplikasi" (PWA) =====
-   Mengikuti desain yang ada: warna merek hijau, radius 14-18px, jarak kelipatan 4px/8px, lebar sama dengan kolom pencarian. */
-
-.pwa-card-wrap[hidden], .pwa-head-btn[hidden], .pwa-card [hidden] { display: none !important; }
-
-/* ---------- kartu sebaris (di bawah kolom pencarian, di atas daftar chat) ---------- */
-.pwa-card-wrap {
-  display: grid; grid-template-rows: 0fr; flex-shrink: 0; background: #fff;
-  visibility: hidden; transition: grid-template-rows .35s cubic-bezier(.2,.9,.25,1), visibility 0s linear .35s;
-}
-.pwa-card-wrap.is-open { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
-.pwa-card-clip { min-height: 0; overflow: hidden; }
-.pwa-card {
-  margin: 0 16px 12px; padding: 16px; border-radius: 16px;
-  background: var(--brand-tint, #e8f5f2); border: 1px solid var(--brand-tint-2, #d5ece6);
-  box-shadow: 0 2px 8px rgba(7,94,84,.08);
-  display: flex; flex-direction: column; gap: 16px;
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-.pwa-card-main { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-.pwa-app-ic {
-  flex: 0 0 48px; width: 48px; height: 48px; border-radius: 14px;
-  background: var(--brand-grad, linear-gradient(135deg, #0b8a79 0%, #075e54 60%, #054a42 100%));
-  display: flex; align-items: center; justify-content: center; color: #fff;
-  box-shadow: 0 6px 14px rgba(7,94,84,.30), inset 0 1px 0 rgba(255,255,255,.22);
-}
-.pwa-app-ic svg { width: 26px; height: 26px; display: block; }
-.pwa-text { min-width: 0; flex: 1 1 auto; }
-.pwa-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.2px; line-height: 1.3; color: var(--ink, #0f1c22); }
-.pwa-sub { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2, #3b4a54); }
-
-.pwa-ios { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.pwa-ios li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2, #3b4a54); }
-.pwa-ios .pwa-step-ic {
-  flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: #fff; color: var(--brand, #075e54);
-  border: 1px solid var(--brand-tint-2, #d5ece6); display: flex; align-items: center; justify-content: center;
-}
-.pwa-ios .pwa-step-ic svg { width: 18px; height: 18px; display: block; }
-
-.pwa-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.pwa-btn {
-  -webkit-appearance: none; appearance: none; cursor: pointer; border: 0; margin: 0;
-  min-height: 44px; padding: 0 18px; border-radius: 12px;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font-family: inherit; font-size: 14.5px; font-weight: 700; line-height: 1; white-space: nowrap;
-  transition: transform .15s, box-shadow .2s, background-color .2s, opacity .2s;
-}
-.pwa-btn svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
-.pwa-btn:focus-visible { outline: 3px solid var(--brand-2, #0b8a79); outline-offset: 2px; }
-.pwa-btn:active { transform: scale(.97); }
-.pwa-btn[disabled] { opacity: .6; cursor: default; }
-.pwa-btn-primary {
-  flex: 1 1 160px; color: #fff;
-  background: var(--brand-grad, linear-gradient(135deg, #0b8a79 0%, #075e54 60%, #054a42 100%));
-  box-shadow: 0 8px 20px rgba(7,94,84,.32), inset 0 1px 0 rgba(255,255,255,.22);
-}
-.pwa-btn-ghost { flex: 0 1 auto; background: transparent; color: var(--brand, #075e54); }
-.pwa-btn-ghost:hover { background: rgba(7,94,84,.08); }
-.pwa-card[data-mode="ios"] .pwa-btn-ghost { flex: 1 1 100%; background: #fff; border: 1px solid var(--brand-tint-2, #d5ece6); }
-
-/* ---------- tombol ringkas di header (muncul setelah "Nanti saja") ---------- */
-/* Area sentuh 44px, tetapi tinggi baris header tidak berubah (margin negatif) sehingga tata letak tidak bergeser. */
-.pwa-head-btn {
-  -webkit-appearance: none; appearance: none; margin: -6px 0 -6px auto; padding: 0 0 0 12px; border: 0; background: transparent;
-  min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0;
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  border-radius: 14px; animation: pwaFade .3s ease both;
-}
-.pwa-head-pill {
-  height: 36px; padding: 0 14px 0 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;
-  background: var(--brand-tint, #e8f5f2); color: var(--brand, #075e54); border: 1px solid var(--brand-tint-2, #d5ece6);
-  font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; transition: background-color .2s, transform .15s;
-}
-.pwa-head-pill svg { width: 16px; height: 16px; flex: 0 0 16px; display: block; }
-.pwa-head-btn:hover .pwa-head-pill { background: var(--brand-tint-2, #d5ece6); }
-.pwa-head-btn:active .pwa-head-pill { transform: scale(.96); }
-.pwa-head-btn:focus-visible { outline: 3px solid var(--brand-2, #0b8a79); outline-offset: 0; }
-
-.pwa-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-@keyframes pwaFade { from { opacity: 0; } to { opacity: 1; } }
-
-/* ---------- layar lebar: susun satu baris ---------- */
-@media (min-width: 600px) {
-  .pwa-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
-  .pwa-card-main { flex: 1 1 auto; align-items: center; }
-  .pwa-card[data-mode="ios"] { flex-direction: column; align-items: stretch; }
-  .pwa-actions { flex: 0 0 auto; flex-wrap: nowrap; }
-  .pwa-btn-primary { flex: 0 0 auto; }
+/* Notifikasi install tunggal obrolan-apps. */
+.pwa-notification {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 50%;
+  z-index: 190;
+  width: calc(100vw - 24px);
+  max-width: 440px;
+  height: 52px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--line, #e9eef0);
+  border-radius: 16px;
+  background: color-mix(in srgb, #fff 92%, var(--brand, #075e54) 8%);
+  color: var(--ink, #0f1c22);
+  box-shadow: 0 6px 20px rgba(15, 28, 34, .12);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  opacity: 0;
+  transform: translate(-50%, -120%) scale(.98);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* ---------- ponsel kecil (320px) ---------- */
-@media (max-width: 360px) {
-  .pwa-card { margin-left: 14px; margin-right: 14px; padding: 14px; }
-  .pwa-btn { padding: 0 12px; }
-  .pwa-btn-primary { flex: 1 1 140px; }
+@supports not (background: color-mix(in srgb, white 90%, black)) {
+  .pwa-notification { background: #f4faf8; }
+}
+
+.pwa-notification-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--brand-tint, #e8f5f2);
+  color: var(--brand, #075e54);
+}
+
+.pwa-notification-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.pwa-notification-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--ink, #0f1c22);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pwa-notification-install {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 64px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand, #075e54);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.pwa-notification-install::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+.pwa-notification-install:active { transform: scale(.97); }
+.pwa-notification-install:focus-visible {
+  outline: 2px solid var(--brand-2, #0b8a79);
+  outline-offset: 3px;
+}
+
+.pwa-notification-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--brand, #075e54) 15%, transparent);
+  pointer-events: none;
+}
+
+.pwa-notification-progress-fill {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--brand-2, #0b8a79);
+  transform: scaleX(1);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@supports not (background: color-mix(in srgb, white 90%, black)) {
+  .pwa-notification-progress { background: #d5ece6; }
+}
+
+@media (max-width: 359px) {
+  .pwa-notification { gap: 8px; }
+  .pwa-notification-install { min-width: 60px; padding-right: 12px; padding-left: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pwa-card-wrap { transition: none; }
-  .pwa-btn, .pwa-head-pill { transition: none; }
-  .pwa-btn:active, .pwa-head-btn:active .pwa-head-pill { transform: none; }
-  .pwa-head-btn { animation: none; }
+  .pwa-notification-install { transition: none; }
 }
-
-.pwa-text .pwa-ios { margin-top: 10px; }
