@@ -2,7 +2,7 @@
 
 ## 1. Upload ke hosting (HTTPS)
 Unggah seluruh isi folder dengan struktur apa adanya (jangan diratakan):
-- `index.html`, `service-worker.js`, `offline.html`, `manifest.webmanifest`, ikon `*.png` (di root)
+- `index.html`, `service-worker.js`, `offline.html`, `manifest.json`, ikon `*.png` (di root)
 - `css/` (tampilan): `base.css`, `chat-video.css`, `youtube.css`, `gemini.css`, `auth.css`, `pwa-install.css`
 - `js/` (logika): `app.js`, `database.js`, `firebase-config.js`, `youtube.js`, `youtube-config.js`, `youtube-gate.js`, `gemini.js`, `gemini-gate.js`, `chat-video.js`, `avatar.js`
 - `database/` (aturan database): `database.rules.youtube.json`
@@ -63,7 +63,7 @@ Semua ID berformat `08xxxxxxxxxx` (`08` + 10 angka) di layar dan di database (`u
 Status ini berarti browser mencatat izin notifikasi situs = ditolak (pernah ketuk Blokir/Jangan izinkan, atau browser memblokir otomatis). Situs web tidak bisa membukanya sendiri; pengguna harus mengubahnya di setelan situs. Aplikasi menampilkan langkah sesuai browser (Chrome/Edge/Opera, Samsung Internet, Firefox, iPhone), dan otomatis aktif begitu izin diubah tanpa perlu muat ulang. Browser di dalam aplikasi lain (Telegram, Instagram, dll) dan Safari iPhone yang belum "Tambah ke Layar Utama" tidak mendukung notifikasi, aplikasi menampilkan petunjuknya.
 
 ## Agar notifikasi jalan di semua HP
-Folder sekarang berisi `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, dan `vercel.json` (header service worker). Semua file ini harus ikut diupload. Dengan manifest, aplikasi bisa dipasang ke Layar Utama (wajib di iPhone, disarankan di Android) sehingga notifikasi lebih andal.
+Folder sekarang berisi `manifest.json`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, dan `vercel.json` (header service worker). Semua file ini harus ikut diupload. Dengan manifest, aplikasi bisa dipasang ke Layar Utama (wajib di iPhone, disarankan di Android) sehingga notifikasi lebih andal.
 
 ## Diarsipkan
 - Tekan lama percakapan (kontak maupun grup) lalu pilih **Arsipkan obrolan**. Chat pindah dari daftar utama ke baris **Diarsipkan** di paling atas; angka hijau = jumlah chat terarsip yang punya pesan belum dibaca. Toast "Urungkan" muncul sesaat setelah mengarsipkan.

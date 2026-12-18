@@ -3032,8 +3032,8 @@
   .ns-benefits { gap: 0; background: #f6f8f8; border: 1px solid #e7edef; border-radius: 16px; overflow: hidden; }
   .ns-benefits li { background: transparent; border: 0; border-radius: 0; padding: 11px 14px; }
   .ns-benefits li + li { border-top: 1px solid #e7edef; }
-  .ns-sheet[data-variant="inapp"] .ns-badge, .ns-sheet[data-variant="install"] .ns-badge { background: linear-gradient(145deg, #f6b13c, #d9822b); box-shadow: 0 12px 26px rgba(217,130,43,.30), inset 0 1px 0 rgba(255,255,255,.3); }
-  .ns-sheet[data-variant="inapp"] .ns-rings span, .ns-sheet[data-variant="install"] .ns-rings span { border-color: rgba(217,130,43,.35); }
+  .ns-sheet[data-variant="inapp"] .ns-badge { background: linear-gradient(145deg, #f6b13c, #d9822b); box-shadow: 0 12px 26px rgba(217,130,43,.30), inset 0 1px 0 rgba(255,255,255,.3); }
+  .ns-sheet[data-variant="inapp"] .ns-rings span { border-color: rgba(217,130,43,.35); }
   .ns-btn.ghost { margin-top: 10px; }
   /* =====================================================================
      PENYEMPURNAAN AKHIR: tampilan profesional, rapi, dan konsisten

@@ -12,6 +12,7 @@
   var deadline = 0;
   var progressAnimation = null;
   var entryAnimation = null;
+  var exitAnimation = null;
   var pointer = null;
   var dragFrame = 0;
   var reducedMotion = false;
@@ -70,6 +71,10 @@
   }
 
   function hideImmediately() {
+    if (exitAnimation) {
+      try { exitAnimation.cancel(); } catch (error) {}
+      exitAnimation = null;
+    }
     if (notification) {
       notification.style.pointerEvents = 'none';
       notification.hidden = true;
@@ -88,6 +93,10 @@
           try { entryAnimation.cancel(); } catch (error) {}
           entryAnimation = null;
         }
+        if (exitAnimation) {
+          try { exitAnimation.cancel(); } catch (error) {}
+          exitAnimation = null;
+        }
         hideImmediately();
       }
       return;
@@ -98,6 +107,10 @@
     if (entryAnimation) {
       try { entryAnimation.cancel(); } catch (error) {}
       entryAnimation = null;
+    }
+    if (exitAnimation) {
+      try { exitAnimation.cancel(); } catch (error) {}
+      exitAnimation = null;
     }
 
     if (!notification) return;
@@ -118,7 +131,7 @@
     if (reason === 'install') targetTransform = 'translate(-50%, -24px) scale(.98)';
 
     try {
-      var exit = card.animate([
+      exitAnimation = card.animate([
         { transform: fromTransform, opacity: 1 },
         { transform: targetTransform, opacity: 0 }
       ], {
@@ -126,7 +139,7 @@
         easing: 'cubic-bezier(.4, 0, 1, 1)',
         fill: 'forwards'
       });
-      exit.finished.then(function () {
+      exitAnimation.finished.then(function () {
         if (notification === card) hideImmediately();
       }).catch(function () {
         if (notification === card) hideImmediately();
@@ -253,7 +266,9 @@
       card.style.transform = 'translate(-50%, 0) scale(1)';
       card.style.opacity = '1';
       state = 'visible';
-      startCountdown();
+      requestAnimationFrame(function () {
+        if (state === 'visible' && notification === card) startCountdown();
+      });
       return;
     }
 
@@ -275,14 +290,18 @@
         try { entryAnimation.cancel(); } catch (error) {}
         entryAnimation = null;
         state = 'visible';
-        startCountdown();
+        requestAnimationFrame(function () {
+          if (state === 'visible' && notification === card) startCountdown();
+        });
       }).catch(function () {});
     } catch (error) {
       card.style.transform = 'translate(-50%, 0) scale(1)';
       card.style.opacity = '1';
       card.style.willChange = '';
       state = 'visible';
-      startCountdown();
+      requestAnimationFrame(function () {
+        if (state === 'visible' && notification === card) startCountdown();
+      });
     }
   }
 

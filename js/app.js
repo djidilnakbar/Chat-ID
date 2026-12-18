@@ -499,7 +499,8 @@ function startNotifSystem() {
 function showNotifSheetNow() {
   if (!myId) return;
   const env = nsEnv();
-  if (env.inapp || env.needInstall) { if (!(env.needInstall && nsPerm() === 'granted')) { openNotifSheet(false); } return; }
+  if (env.inapp) { openNotifSheet(false); return; }
+  if (env.needInstall) return;
   if (!('Notification' in window) || !('serviceWorker' in navigator) || !window.isSecureContext) return;
   if (Notification.permission === 'granted') return;
   openNotifSheet(false);
@@ -542,11 +543,6 @@ function nsSteps(variant, env) {
     S('Buka melalui browser utama', 'Ketuk menu (tiga titik) lalu pilih "Buka di Chrome" atau "Buka di browser", atau salin tautan di bawah.'),
     S('Masuk kembali', 'Gunakan nama pengguna dan ID akun yang sama.'),
     S('Izinkan notifikasi', 'Pilih "Izinkan" pada jendela izin yang muncul.')
-  ];
-  if (variant === 'install') return [
-    S('Ketuk tombol Bagikan', 'Ikon kotak dengan panah ke atas pada Safari (iOS 16.4 atau lebih baru).'),
-    S('Pilih "Tambah ke Layar Utama"', 'Kemudian ketuk "Tambah".'),
-    S('Buka dari Layar Utama', 'Setelah itu, ketuk "Aktifkan Notifikasi" di dalam aplikasi.')
   ];
   if (env.ios) return [
     S('Buka Setelan iPhone', 'Masuk ke menu Notifikasi.'),
@@ -593,7 +589,6 @@ function renderNotifSheet(state, variant) {
     done:   { title: 'Notifikasi Aktif', sub: 'Pesan baru kini akan langsung muncul di layar perangkat Anda.', btn: 'Selesai' }
   }[state];
   if (variant === 'inapp') { T.title = 'Buka di Browser Utama'; T.sub = 'Browser bawaan aplikasi lain (Telegram, Instagram, dan sejenisnya) tidak mendukung notifikasi. Silakan buka aplikasi ini melalui Chrome atau browser utama Anda.'; T.btn = 'Mengerti'; }
-  if (variant === 'install') { T.title = 'Tambahkan ke Layar Utama'; T.sub = 'Pada iPhone dan iPad, notifikasi hanya tersedia setelah aplikasi ditambahkan ke Layar Utama.'; T.btn = 'Mengerti'; }
   const later = $('nsLater');
   if (later) { if (variant === 'inapp') { later.textContent = 'Salin Tautan'; later.style.display = 'block'; } else { later.textContent = 'Nanti Saja'; later.style.display = ''; } }
   $('nsTitle').textContent = T.title;
@@ -609,7 +604,7 @@ function openNotifSheet(force) {
   syncPvName();
   const env = nsEnv();
   if (env.inapp) { renderNotifSheet('denied', 'inapp'); $('notifSheet').classList.add('show'); return; }
-  if (env.needInstall && !('Notification' in window && Notification.permission === 'granted')) { renderNotifSheet('denied', 'install'); $('notifSheet').classList.add('show'); return; }
+  if (env.needInstall) return;
   if (!('Notification' in window) || !('serviceWorker' in navigator)) { showToast('Browser ini belum mendukung notifikasi. Silakan gunakan Chrome atau Firefox.'); return; }
   if (!window.isSecureContext) { showToast('Buka aplikasi lewat HTTPS atau localhost agar notifikasi aktif'); return; }
   const p = Notification.permission;

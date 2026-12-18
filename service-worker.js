@@ -2,12 +2,12 @@
 'use strict';
 
 const CACHE_PREFIX = 'obrolan-apps-';
-const CACHE_NAME = CACHE_PREFIX + 'shell-v1';
+const CACHE_NAME = CACHE_PREFIX + 'shell-v2';
 const PRECACHE = [
   './',
   './index.html',
   './offline.html',
-  './manifest.webmanifest',
+  './manifest.json',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
@@ -75,7 +75,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   /* Cache hanya aset statis same-origin, bukan API/data pengguna. */
-  if (!/\.(?:css|js|png|jpg|jpeg|webp|svg|ico|webmanifest)$/i.test(url.pathname)) return;
+  if (!/\.(?:css|js|png|jpg|jpeg|webp|svg|ico|webmanifest)$/i.test(url.pathname) && !url.pathname.endsWith('/manifest.json')) return;
 
   event.respondWith((async () => {
     try {
