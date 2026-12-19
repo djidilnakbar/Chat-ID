@@ -1,165 +1,129 @@
-/* PWA install UI: akses permanen berada di alur dokumen, bukan overlay. */
-.pwa-install-slot[hidden] { display: none !important; }
-
-.pwa-install-slot {
-  position: relative;
-  z-index: 1;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  width: 100%;
-  min-height: 52px;
-  padding: 5px 14px;
-  border-bottom: 1px solid var(--line, #e9eef0);
-  background: var(--surface, #fff);
-}
-
-.pwa-permanent-install {
-  position: relative;
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  max-width: 100%;
-  padding: 0 14px;
-  border: 1px solid var(--brand, #075e54);
-  border-radius: 12px;
-  background: var(--brand, #075e54);
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(7, 94, 84, .14);
-  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.pwa-permanent-install svg { display: block; width: 17px; height: 17px; flex: 0 0 17px; }
-.pwa-permanent-install:hover { background: var(--brand-3, #054a42); border-color: var(--brand-3, #054a42); box-shadow: 0 3px 9px rgba(7, 94, 84, .18); }
-.pwa-permanent-install:active { transform: translateY(1px); }
-.pwa-permanent-install:focus-visible,
-.pwa-notification button:focus-visible { outline: 2px solid var(--brand-2, #0b8a79); outline-offset: 3px; }
-
-.pwa-install-hint {
-  flex: 1 1 180px;
-  min-width: 0;
-  max-width: 520px;
-  color: var(--ink-2, #3b4a54);
-  font-size: 12px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
+/* Notifikasi install tunggal obrolan-apps. */
 .pwa-notification {
   position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
   z-index: 190;
+  width: calc(100vw - 24px);
+  max-width: 440px;
+  height: 52px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 9px;
-  width: calc(100% - 24px);
-  max-width: 440px;
-  min-height: 58px;
-  padding: 9px 10px 11px 12px;
+  gap: 10px;
+  padding: 0 10px 0 12px;
   overflow: hidden;
   border: 1px solid var(--line, #e9eef0);
   border-radius: 16px;
-  background: var(--surface, #fff);
+  background: color-mix(in srgb, #fff 92%, var(--brand, #075e54) 8%);
   color: var(--ink, #0f1c22);
-  box-shadow: 0 8px 26px rgba(15, 28, 34, .16);
-  font-family: inherit;
+  box-shadow: 0 6px 20px rgba(15, 28, 34, .12);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   opacity: 0;
-  transform: translate(-50%, 0) scale(.98);
-  touch-action: pan-y;
+  transform: translate(-50%, -120%) scale(.98);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@supports not (background: color-mix(in srgb, white 90%, black)) {
+  .pwa-notification { background: #f4faf8; }
 }
 
 .pwa-notification-icon {
-  display: inline-flex;
-  flex: 0 0 32px;
-  align-items: center;
-  justify-content: center;
   width: 32px;
   height: 32px;
+  flex: 0 0 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 10px;
   background: var(--brand-tint, #e8f5f2);
   color: var(--brand, #075e54);
 }
-.pwa-notification-icon svg { display: block; width: 18px; height: 18px; }
-.pwa-notification-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  color: var(--ink, #0f1c22);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
+
+.pwa-notification-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
 }
-.pwa-notification-install,
-.pwa-notification-close {
+
+.pwa-notification-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--ink, #0f1c22);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pwa-notification-install {
   position: relative;
-  display: inline-flex;
   flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 64px;
+  height: 34px;
+  padding: 0 14px;
   border: 0;
   border-radius: 10px;
-  font: inherit;
-  cursor: pointer;
-}
-.pwa-notification-install {
-  padding: 0 12px;
   background: var(--brand, #075e54);
   color: #fff;
+  font: inherit;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 140ms ease, filter 140ms ease;
 }
-.pwa-notification-install:hover { background: var(--brand-3, #054a42); }
-.pwa-notification-close { width: 44px; padding: 0; background: transparent; color: var(--muted, #667781); }
-.pwa-notification-close svg { display: block; width: 17px; height: 17px; }
+
+.pwa-notification-install::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+.pwa-notification-install:active { transform: scale(.97); }
+.pwa-notification-install:focus-visible {
+  outline: 2px solid var(--brand-2, #0b8a79);
+  outline-offset: 3px;
+}
+
 .pwa-notification-progress {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 2;
+  z-index: 1;
   display: block;
   height: 2px;
   overflow: hidden;
-  background: var(--brand-tint-2, #d5ece6);
+  background: color-mix(in srgb, var(--brand, #075e54) 15%, transparent);
   pointer-events: none;
 }
+
 .pwa-notification-progress-fill {
   display: block;
   width: 100%;
   height: 2px;
+  border-radius: 0 2px 2px 0;
   background: var(--brand-2, #0b8a79);
-  opacity: 1;
   transform: scaleX(1);
   transform-origin: left center;
+  will-change: transform;
 }
 
-@media (min-width: 700px) {
-  .pwa-notification { left: auto; right: 24px; bottom: 24px; transform: translateY(0) scale(.98); }
+@supports not (background: color-mix(in srgb, white 90%, black)) {
+  .pwa-notification-progress { background: #d5ece6; }
 }
+
 @media (max-width: 359px) {
-  .pwa-notification { gap: 6px; padding-left: 8px; padding-right: 6px; }
-  .pwa-notification-icon { flex-basis: 28px; width: 28px; height: 28px; }
-  .pwa-notification-text { font-size: 12px; }
-  .pwa-notification-install { padding: 0 9px; }
+  .pwa-notification { gap: 8px; }
+  .pwa-notification-install { min-width: 60px; padding-right: 12px; padding-left: 12px; }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .pwa-permanent-install, .pwa-notification-install { transition: none; }
+  .pwa-notification-install { transition: none; }
 }

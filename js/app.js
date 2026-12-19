@@ -1550,10 +1550,6 @@ function enterApp() {
 
   $('app').style.display = 'block';
 
-  const pwaInstallSlot = $('pwaInstallSlot');
-  const pwaContentArea = $('app').querySelector('.tab-content');
-  if (pwaInstallSlot && pwaContentArea) pwaContentArea.insertBefore(pwaInstallSlot, pwaContentArea.firstChild);
-
   $('settingsName').textContent = myName;
 
   $('settingsMyIdText').textContent = dispId(myId);
