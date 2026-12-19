@@ -18,6 +18,7 @@ const PRECACHE = [
   './css/youtube.css',
   './css/gemini.css',
   './css/auth.css',
+  './css/pwa-install.css',
   './js/youtube-gate.js',
   './js/gemini-gate.js',
   './js/pwa-install.js',
@@ -31,6 +32,11 @@ const PRECACHE = [
   './js/youtube.js',
   './js/gemini.js'
 ];
+
+/* Hanya URL aset yang tercantum eksplisit di shell yang boleh masuk cache runtime. */
+const STATIC_ASSET_PATHS = new Set(
+  PRECACHE.filter((path) => path !== './').map((path) => new URL(path, self.registration.scope).pathname)
+);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -73,8 +79,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* Cache hanya aset statis same-origin, bukan API/data pengguna. */
-  if (!/\.(?:css|js|png|jpg|jpeg|webp|svg|ico|webmanifest)$/i.test(url.pathname) && !url.pathname.endsWith('/manifest.json')) return;
+  /* Cache hanya aset statis yang sudah diaudit dan tercantum di PRECACHE. */
+  if (!STATIC_ASSET_PATHS.has(url.pathname)) return;
 
   event.respondWith((async () => {
     try {

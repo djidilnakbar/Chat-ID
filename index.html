@@ -8,15 +8,15 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 
-<script src="js/pwa-install.js?v=1.7.77"></script>
+<script src="js/pwa-install.js?v=2.0.0"></script>
 
-<meta name="theme-color" content="#075e54">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="obrolan-apps">
+<meta name="apple-mobile-web-app-title" content="Obrolan-apps">
 <meta name="description" content="Chat App: aplikasi obrolan yang cepat, ringkas, dan rapi.">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="css/youtube.css?v=1.7.76">
 <link rel="stylesheet" href="css/gemini.css?v=1.7.76">
 <link rel="stylesheet" href="css/auth.css?v=1.7.76">
-
+<link rel="stylesheet" href="css/pwa-install.css?v=2.0.0">
 <script src="js/youtube-gate.js?v=1.7.76"></script>
 <script src="js/gemini-gate.js?v=1.7.76"></script>
 </head>
@@ -396,6 +396,19 @@
 <div class="set-sec" id="secLainnya">
 <div class="set-title">Preferensi</div>
 <div class="settings-group">
+            <button type="button" class="settings-item pwa-install-row" id="pwaInstallAction" aria-describedby="pwaInstallStatus">
+              <span class="settings-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12"/>
+                  <path d="m7 10 5 5 5-5"/>
+                  <path d="M5 20h14"/>
+                </svg>
+              </span>
+              <span class="settings-body">
+                <span class="pwa-install-title">Install aplikasi</span>
+                <span class="pwa-install-status" id="pwaInstallStatus" aria-live="polite">Memeriksa dukungan browser...</span>
+              </span>
+            </button>
             <div class="settings-item" id="notifSettings">
               <div class="settings-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -404,21 +417,6 @@
                 <h4>Notifikasi</h4>
                 <p id="notifStatusText">Belum aktif. Ketuk untuk mengaktifkan.</p>
               </div>
-            </div>
-            <div class="settings-item pwa-install-row" id="pwaInstallRow" role="button" tabindex="0" aria-label="Instal Obrolan-apps" aria-describedby="pwaInstallStatus" aria-disabled="false">
-              <div class="settings-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 3v12"/>
-                  <path d="m7 10 5 5 5-5"/>
-                  <path d="M5 20h14"/>
-                </svg>
-              </div>
-              <div class="settings-body">
-                <h4>Install aplikasi</h4>
-                <p id="pwaInstallStatus" aria-live="polite">Memeriksa opsi instalasi...</p>
-              </div>
-            </div>
-            
             </div>
             </div>
 <div class="yt-admin-only" id="setYtAdmin">

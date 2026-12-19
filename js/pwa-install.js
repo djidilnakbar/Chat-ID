@@ -1,181 +1,141 @@
-/* Obrolan-apps: satu pusat akses instalasi di Setelan > Lainnya. */
+/* Obrolan-apps PWA install: satu pusat akses di Setelan > Preferensi. */
 (function () {
   'use strict';
 
+  /* Listener wajib dipasang sinkron saat skrip di head dieksekusi. */
   var deferredPrompt = null;
-  var installRow = null;
+  var installButton = null;
   var installStatus = null;
   var installed = false;
-  var iosSafari = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+  var promptInProgress = false;
+  var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   function isStandalone() {
     try {
-      if (window.matchMedia &&
-          window.matchMedia('(display-mode: standalone)').matches) {
-        return true;
-      }
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
     } catch (error) {
-      /* Gunakan pemeriksaan iOS di bawah sebagai fallback. */
+      /* Mode standalone tidak tersedia pada browser ini. */
     }
     return navigator.standalone === true;
   }
 
-  function setStatus(message, isInstalled) {
-    if (!installRow || !installStatus) return;
+  function setStatus(message, state) {
+    if (!installStatus || !installButton) return;
     installStatus.textContent = message;
-    installRow.setAttribute('aria-disabled', isInstalled ? 'true' : 'false');
-    installRow.classList.toggle('pwa-installed', !!isInstalled);
-    installed = !!isInstalled;
+    installButton.dataset.pwaState = state || 'info';
   }
 
-  function showInstalledState() {
+  function setInstalled() {
+    installed = true;
     deferredPrompt = null;
-    setStatus('Terpasang di perangkat ini.', true);
+    if (!installButton) return;
+    installButton.disabled = true;
+    installButton.setAttribute('aria-disabled', 'true');
+    installButton.setAttribute('aria-label', 'Obrolan-apps sudah terpasang');
+    setStatus('Terpasang di perangkat ini', 'installed');
   }
 
-  function refreshInstallState() {
+  function updateStatus() {
     if (installed || isStandalone()) {
-      showInstalledState();
+      setInstalled();
       return;
     }
+    if (!installButton) return;
+
+    installButton.disabled = false;
+    installButton.removeAttribute('aria-disabled');
     if (deferredPrompt) {
-      setStatus('Siap dipasang. Ketuk untuk melanjutkan.', false);
-    } else if (iosSafari) {
-      setStatus('Ketuk untuk melihat cara menambahkan ke Layar Utama.', false);
+      setStatus('Siap dipasang di perangkat ini', 'ready');
+    } else if (isIOS) {
+      setStatus('Panduan: Bagikan, lalu Tambah ke Layar Utama', 'manual');
+    } else if (!window.isSecureContext) {
+      setStatus('Install memerlukan HTTPS atau localhost', 'unavailable');
+    } else if (!('serviceWorker' in navigator)) {
+      setStatus('Browser ini tidak mendukung service worker', 'unavailable');
     } else {
-      setStatus('Ketuk untuk melihat status dan petunjuk instalasi.', false);
+      setStatus('Jika tersedia, gunakan menu browser: Install aplikasi atau Tambahkan ke layar utama', 'manual');
     }
   }
 
-  function showManualInstructions() {
-    if (iosSafari) {
-      setStatus(
-        'Di iPhone/iPad: ketuk Bagikan, lalu pilih Tambah ke Layar Utama.',
-        false
-      );
+  function showManualGuide() {
+    if (isIOS) {
+      setStatus('Safari: ketuk Bagikan, gulir, lalu pilih Tambah ke Layar Utama.', 'manual');
       return;
     }
-
     if (!window.isSecureContext) {
-      setStatus(
-        'Instalasi PWA memerlukan HTTPS atau localhost. Buka situs melalui koneksi aman.',
-        false
-      );
+      setStatus('Buka website melalui HTTPS atau localhost agar instalasi PWA dapat memenuhi syarat.', 'unavailable');
       return;
     }
-
     if (!('serviceWorker' in navigator)) {
-      setStatus(
-        'Browser ini tidak mendukung service worker. Coba browser yang mendukung PWA.',
-        false
-      );
+      setStatus('Browser ini tidak menyediakan dukungan service worker untuk PWA.', 'unavailable');
       return;
     }
-
-    setStatus(
-      'Prompt belum tersedia. Periksa HTTPS/localhost, manifest valid, dan service worker aktif. Jika tersedia, gunakan menu browser lalu pilih Instal aplikasi atau Tambahkan ke layar utama.',
-      false
-    );
+    setStatus('Buka menu browser, lalu pilih Install aplikasi atau Tambahkan ke layar utama jika tersedia. Pastikan manifest valid dan service worker aktif.', 'manual');
   }
 
-  function requestInstall() {
-    if (installed || isStandalone()) {
-      showInstalledState();
+  function onInstallClick() {
+    if (installed || isStandalone() || promptInProgress) {
+      updateStatus();
       return;
     }
 
     if (!deferredPrompt) {
-      showManualInstructions();
+      showManualGuide();
       return;
     }
 
     var promptEvent = deferredPrompt;
     deferredPrompt = null;
+    promptInProgress = true;
+    setStatus('Menunggu pilihan instalasi browser...', 'pending');
 
     try {
-      /* Dipanggil langsung dari aktivasi pengguna; event hanya dapat dipakai sekali. */
       var promptPromise = promptEvent.prompt();
-      Promise.resolve(promptPromise)
-        .then(function () {
-          return promptEvent.userChoice;
-        })
-        .then(function (choice) {
-          if (choice && choice.outcome === 'accepted') {
-            setStatus(
-              'Permintaan diterima browser. Status Terpasang akan muncul setelah instalasi dikonfirmasi.',
-              false
-            );
-          } else {
-            setStatus(
-              'Instalasi dibatalkan. Ketuk baris ini lagi untuk melihat petunjuk instalasi.',
-              false
-            );
-          }
-        })
-        .catch(function () {
-          setStatus(
-            'Browser tidak dapat membuka dialog instalasi. Coba menu browser atau periksa persyaratan PWA.',
-            false
-          );
-        });
+      Promise.resolve(promptPromise).then(function () {
+        return promptEvent.userChoice;
+      }).then(function (choice) {
+        promptInProgress = false;
+        if (choice && choice.outcome === 'accepted') {
+          setStatus('Permintaan instalasi diterima browser. Menunggu konfirmasi pemasangan...', 'pending');
+        } else {
+          setStatus('Instalasi dibatalkan. Anda dapat mencoba lagi melalui menu browser jika tersedia.', 'manual');
+        }
+      }).catch(function () {
+        promptInProgress = false;
+        setStatus('Browser tidak dapat membuka dialog instalasi. Coba melalui menu browser.', 'unavailable');
+      });
     } catch (error) {
-      setStatus(
-        'Browser tidak dapat membuka dialog instalasi. Coba menu browser atau periksa persyaratan PWA.',
-        false
-      );
+      promptInProgress = false;
+      setStatus('Browser tidak dapat membuka dialog instalasi. Coba melalui menu browser.', 'unavailable');
     }
   }
 
-  function onInstallClick(event) {
-    if (event) event.preventDefault();
-    requestInstall();
-  }
-
-  function onInstallKeydown(event) {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    requestInstall();
-  }
-
-  function bindInstallRow() {
-    installRow = document.getElementById('pwaInstallRow');
-    installStatus = document.getElementById('pwaInstallStatus');
-    if (!installRow || !installStatus) return;
-
-    installRow.addEventListener('click', onInstallClick);
-    installRow.addEventListener('keydown', onInstallKeydown);
-    refreshInstallState();
-  }
-
-  /* Listener harus aktif sinkron sedini mungkin di head. */
   window.addEventListener('beforeinstallprompt', function (event) {
     event.preventDefault();
     if (installed || isStandalone()) return;
     deferredPrompt = event;
-    if (installRow) {
-      setStatus('Siap dipasang. Ketuk untuk melanjutkan.', false);
-    }
+    updateStatus();
   });
 
-  window.addEventListener('appinstalled', showInstalledState);
+  window.addEventListener('appinstalled', function () {
+    setInstalled();
+  });
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindInstallRow, { once: true });
-  } else {
-    bindInstallRow();
+  function initialize() {
+    installButton = document.getElementById('pwaInstallAction');
+    installStatus = document.getElementById('pwaInstallStatus');
+    if (!installButton || !installStatus) return;
+
+    installButton.addEventListener('click', onInstallClick);
+    updateStatus();
+
+    /* Registrasi service worker dikelola oleh app.js agar tidak ada alur registrasi kedua. */
   }
 
-  window.addEventListener('pageshow', refreshInstallState);
-
-  try {
-    var displayMode = window.matchMedia('(display-mode: standalone)');
-    if (displayMode.addEventListener) {
-      displayMode.addEventListener('change', refreshInstallState);
-    } else if (displayMode.addListener) {
-      displayMode.addListener(refreshInstallState);
-    }
-  } catch (error) {
-    /* Deteksi standalone tetap dilakukan saat halaman dibuka dan pageshow. */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialize, { once: true });
+  } else {
+    initialize();
   }
 })();
