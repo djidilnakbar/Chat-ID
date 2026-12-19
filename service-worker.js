@@ -18,7 +18,6 @@ const PRECACHE = [
   './css/youtube.css',
   './css/gemini.css',
   './css/auth.css',
-  './css/pwa-install.css',
   './js/youtube-gate.js',
   './js/gemini-gate.js',
   './js/pwa-install.js',
