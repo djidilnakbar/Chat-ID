@@ -2,7 +2,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'obrolan-apps-';
-const CACHE_NAME = CACHE_PREFIX + 'shell-v2';
+const CACHE_NAME = CACHE_PREFIX + 'shell-v3';
 const PRECACHE = [
   './',
   './index.html',
